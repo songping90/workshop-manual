@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>師培AI計畫基礎工作坊技術應用彙整</title>
+    <style>
+        :root {
+            /* 全域基礎設定 */
+            --sidebar-width: 260px;
+            --text-color: #333333;
+            --text-light: #555555;
+            --box-bg: #FFFFFF;
+            
+            /* 預設主色 (用於 Header 與 Sidebar) */
+            --default-primary: #2D6E7E; 
+        }
+
+        /* --- 各工具專屬色系設定 (莫蘭迪色系/柔和色調) --- */
+        
+        /* 1. NotebookLM - 經典湖水綠 */
+        #notebooklm {
+            --theme-color: #2D6E7E;
+            --theme-light: #E0F7FA;
+            --theme-accent: #FF8F5E;
+        }
+
+        /* 2. Gemini - 知性紫羅蘭 */
+        #gemini {
+            --theme-color: #6A4C93;
+            --theme-light: #F3E5F5;
+            --theme-accent: #9575CD;
+        }
+
+        /* 3. POE - 沉穩鋼青藍 */
+        #poe {
+            --theme-color: #457B9D;
+            --theme-light: #E1F5FE;
+            --theme-accent: #A8DADC;
+        }
+
+        /* 4. Padlet - 溫暖珊瑚紅 */
+        #padlet {
+            --theme-color: #E63946;
+            --theme-light: #FFEBEE;
+            --theme-accent: #FF8FA3;
+        }
+
+        /* 5. Data - 清新森林綠 */
+        #data {
+            --theme-color: #2A9D8F;
+            --theme-light: #E0F2F1;
+            --theme-accent: #80CBC4;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+            background-color: #FDFBF7;
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            line-height: 1.8;
+            display: flex;
+            min-height: 100vh;
+            font-size: 16px;
+        }
+
+        /* Sidebar Navigation */
+        nav {
+            width: var(--sidebar-width);
+            background-color: var(--default-primary); /* 側邊欄維持統一主色，避免太花俏 */
+            color: white;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            overflow-y: auto;
+            padding: 2rem 0;
+            box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+            z-index: 1000;
+            transition: transform 0.3s ease;
+        }
+
+        nav h2 {
+            text-align: center;
+            font-size: 1.4rem;
+            margin-bottom: 2rem;
+            padding: 0 1.5rem;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            padding-bottom: 1rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        nav ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        nav li {
+            margin-bottom: 0.5rem;
+        }
+
+        nav a {
+            display: flex;
+            align-items: center;
+            color: rgba(255,255,255,0.9);
+            text-decoration: none;
+            padding: 12px 25px;
+            transition: all 0.3s ease;
+            border-left: 5px solid transparent;
+            font-size: 1rem;
+        }
+
+        /* 側邊欄懸停效果 - 簡單的白色高亮，或者可以根據區塊變色(這裡選擇簡潔風格) */
+        nav a:hover, nav a.active {
+            background-color: rgba(255,255,255,0.15);
+            border-left: 5px solid #FF8F5E; /* 統一使用橘色點綴，保持側邊欄整潔 */
+            padding-left: 30px;
+            color: #fff;
+        }
+
+        nav .nav-num {
+            display: inline-block;
+            width: 24px;
+            height: 24px;
+            background-color: rgba(0,0,0,0.2);
+            border-radius: 50%;
+            text-align: center;
+            line-height: 24px;
+            margin-right: 10px;
+            font-size: 0.8rem;
+        }
+
+        /* Mobile Menu Button */
+        .menu-toggle {
+            display: none;
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            z-index: 2000;
+            background-color: var(--default-primary);
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        /* Main Content */
+        main {
+            margin-left: var(--sidebar-width);
+            padding: 40px 60px;
+            width: calc(100% - var(--sidebar-width));
+            max-width: 1200px;
+            margin-right: auto;
+        }
+
+        /* Header / Hero Section */
+        header {
+            text-align: center;
+            margin-bottom: 5rem;
+            padding: 5rem 2rem;
+            background: linear-gradient(135deg, #E0F7FA 0%, #FFFFFF 100%);
+            border-radius: 30px;
+            box-shadow: 0 10px 30px rgba(45, 110, 126, 0.08);
+            position: relative;
+            border: 1px solid rgba(45, 110, 126, 0.1);
+        }
+
+        header h1 {
+            color: var(--default-primary);
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            letter-spacing: 3px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.05);
+            line-height: 1.2;
+        }
+
+        header p {
+            color: var(--text-light);
+            font-size: 1.5rem;
+            font-weight: 300;
+            letter-spacing: 1px;
+            margin: 0.5rem 0;
+        }
+        
+        header .team-credit {
+            font-size: 1.2rem;
+            color: var(--text-light);
+            font-weight: 400;
+            opacity: 0.8;
+            margin-top: 10px;
+        }
+
+        /* Tool Section Styles - 使用 CSS 變數動態套用顏色 */
+        .tool-section {
+            background-color: var(--box-bg);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 60px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            /* 邊框改為淡淡的主題色，增加區分度 */
+            border: 1px solid var(--theme-light);
+            border-top: 5px solid var(--theme-color); /* 頂部加強色彩識別 */
+            scroll-margin-top: 20px;
+        }
+
+        .tool-title {
+            display: flex;
+            align-items: center;
+            color: var(--theme-color); /* 套用主題色 */
+            margin-bottom: 30px;
+            font-size: 2.2rem;
+            font-weight: 700;
+            border-bottom: 2px dashed var(--theme-light); /* 套用淺色主題色 */
+            padding-bottom: 20px;
+        }
+
+        .tool-icon {
+            background-color: var(--theme-light); /* 套用淺色主題背景 */
+            color: var(--theme-color); /* 套用主題色 */
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 20px;
+            font-weight: bold;
+            font-size: 1.8rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Feature Sub-sections */
+        .sub-function {
+            margin-top: 50px;
+            margin-bottom: 30px;
+            padding-left: 10px;
+        }
+
+        .sub-function h3 {
+            /* 漸層背景使用主題色 */
+            background: linear-gradient(135deg, var(--theme-color), var(--theme-accent));
+            color: white;
+            display: inline-block;
+            padding: 10px 25px;
+            border-radius: 50px;
+            font-size: 1.4rem;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        .sub-function h4 {
+            color: var(--theme-color); /* 套用主題色 */
+            margin-top: 35px;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            border-left: 6px solid var(--theme-accent); /* 套用強調色 */
+            padding-left: 18px;
+            font-weight: 700;
+        }
+
+        /* Step Blocks */
+        .step-block {
+            margin-bottom: 30px;
+            padding: 20px 25px;
+            border-left: 5px solid var(--theme-light); /* 預設邊框為淺色 */
+            background-color: #fafafa;
+            border-radius: 0 12px 12px 0;
+            transition: all 0.3s;
+            font-size: 1.25rem;
+        }
+
+        .step-block:hover {
+            border-left-color: var(--theme-color); /* 懸停時變為主題色 */
+            background-color: #fff;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .step-title {
+            font-weight: bold;
+            color: var(--theme-color); /* 套用主題色 */
+            margin-bottom: 12px;
+            display: block;
+            font-size: 1.4rem;
+        }
+
+        ul, ol {
+            padding-left: 25px;
+            margin-top: 10px;
+            font-size: 1.2rem;
+        }
+        
+        li {
+            margin-bottom: 8px;
+        }
+
+        /* Image Styles */
+        .manual-img-container {
+            margin: 30px 0 50px 0;
+            text-align: center;
+            background-color: #f5f5f5;
+            border-radius: 12px;
+            padding: 15px;
+            /* 輕微的主題色邊框 */
+            border: 1px solid var(--theme-light); 
+        }
+
+        .manual-img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border: 1px solid #ddd;
+            transition: transform 0.3s ease;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .manual-img:hover {
+            transform: scale(1.02);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+        
+        .manual-img[alt]:after {
+            display: block;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #f0f0f0;
+            content: attr(alt) " (圖片: " attr(src) ")";
+            text-align: center;
+            padding-top: 20%;
+            color: #888;
+            font-style: italic;
+            font-size: 1rem;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            margin-top: 80px;
+            color: #888;
+            font-size: 1rem;
+            padding: 40px 0;
+            border-top: 1px solid #eee;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .menu-toggle {
+                display: block;
+            }
+
+            nav {
+                transform: translateX(-100%);
+                width: 280px;
+            }
+
+            nav.active {
+                transform: translateX(0);
+            }
+
+            main {
+                margin-left: 0;
+                width: 100%;
+                padding: 80px 20px 20px;
+            }
+            
+            header {
+                padding: 3rem 1.5rem;
+                margin-bottom: 3rem;
+            }
+
+            header h1 {
+                font-size: 2.2rem;
+            }
+            
+            header p {
+                font-size: 1.2rem;
+            }
+            
+            .tool-section {
+                padding: 25px 20px;
+            }
+            
+            .tool-title {
+                font-size: 1.8rem;
+            }
+
+            .step-block {
+                font-size: 1.1rem;
+                padding: 15px;
+            }
+            
+            .step-title {
+                font-size: 1.25rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Mobile Menu Button -->
+    <button class="menu-toggle" onclick="document.querySelector('nav').classList.toggle('active')">
+        ☰ 目錄
+    </button>
+
+    <!-- Sidebar Navigation -->
+    <nav>
+        <h2>手冊目錄</h2>
+        <ul>
+            <li><a href="#notebooklm"><span class="nav-num">1</span>NotebookLM</a></li>
+            <li><a href="#gemini"><span class="nav-num">2</span>Google Gemini</a></li>
+            <li><a href="#poe"><span class="nav-num">3</span>POE</a></li>
+            <li><a href="#padlet"><span class="nav-num">4</span>Padlet TA</a></li>
+            <li><a href="#data"><span class="nav-num">5</span>數據處理</a></li>
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <main>
+        <header>
+            <h1>師培AI計畫基礎工作坊</h1>
+            <p>技術應用彙整手冊</p>
+            <p class="team-credit">陳佩英教授計畫團隊；優履團隊</p>
+        </header>
+
+        <!-- NotebookLM Section -->
+        <section id="notebooklm" class="tool-section">
+            <div class="tool-title">
+                <div class="tool-icon">1</div>
+                NotebookLM
+            </div>
+
+            <div class="sub-function">
+                <h3>功能一、建立個別知識筆記本</h3>
+                
+                <div class="step-block">
+                    <span class="step-title">1. 進入系統</span>
+                    搜尋並進入 NotebookLM 網站，登入 Google 帳號。
+                </div>
+                <div class="manual-img-container">
+                    <img src="images/1.png" alt="NotebookLM 首頁登入畫面" class="manual-img" onerror="this.onerror=null; this.src='https://placehold.co/600x400?text=Image+1+NotebookLM+Login';">
+                </div>
+
+                <div class="step-block">
+                    <span class="step-title">2. 建立筆記本</span>
+                    點選首頁的「新建」圖示。
+                </div>
+                <div class="manual-img-container">
+                    <img src="images/2.png" alt="點選新建筆記本" class="manual-img" onerror="this.onerror=null; this.src='https://placehold.co/600x400?text=Image+2+New+Notebook';">
+                </div>
+
+                <div class="step-block">
+                    <span class="step-title">3. 匯入來源</span>
+                    在左側來源區選擇上傳方式。
+                    <ul>
+                        <li><strong>支援格式：</strong>PDF 檔、音訊檔（MP3）、複製貼上文字、Google Drive 雲端硬碟檔案、網站連結、YouTube影片連結等。</li>
+                        <li><strong>搜尋來源：</strong>若無現成資料，可直接在來源區輸入關鍵字（例如「熱力學」）搜尋相關網站並匯入。</li>
+                    </ul>
+                </div>
+                <div class="manual-img-container">
+                    <img src="images/3.png" alt="匯入來源介面" class="manual-img" onerror="this.onerror=null; this.src='https://placehold.co/600x400?text=Image+3+Import+Sources';">
+                </div>
+
+                <div class="step-block">
+                    <span class="step-title">4. 檢視來源</span>
+                    點擊已匯入的來源，系統會自動生成該文件的摘要進行來源導覽。
+                </div>
+                <div class="manual-img-container">
+                    <img src="images/4.png" alt="檢視來源文件" class="manual-img" onerror="this.onerror=null; this.src='https://placehold.co/600x400?text=Image+4+View+Source';">
+                </div>
+                <div class="manual-img-container">
+                    <img src="images/5.png" alt="來源導覽摘要" class="manual-img" onerror="this.onerror=null; this.src='https://placehold.co/600x400?text=Image+5+Source+Summary';">
+                </div>
+            </div>
+
+            <div class="sub-function">
+                <h3>功能二、生成語音導覽／Podcast</h3>
+                
+                <div class="step-block">
+                    <span class="step-title">1. 進入功能</span>
+                    在筆記本介面中右側之工作室欄位找到「語音摘要」或相關生成選項。
+                </div>
+                <div class="manual-img-container">
+                    <img src="images/6.png" alt="工作室欄位與語音摘要選項" class="manual-img" onerror="this.onerror=null; this.src='https://placehold.co/600x400?text=Image+6+Audio+Summary';">
+                </div>
+
+                <div class="step-block">
+                    <span class="step-title">2. 設定細節</span>
+                    於「語音摘要」功能右側將有一鉛筆圖示，點選後於下方欄位輸入對於生成內容之格式設定。
+                    <ul>
+                        <li>設定語言（如：中文或英文）</li>
+                        <li>設定主持人風格（如：可愛風格、動漫風格，或不指定）</li>
+                        <li>設定重點提示：輸入指令告訴AI主持人應該著重講什麼內容（如：「這是給師培大學教授看的，請著重在資料來源的重要框架與例子」）</li>
+                    </ul>
+                </div>
+                
+                <div class="step-block">
+                    <span class="step-title">3. 生成</span>
+                    點擊生成按鈕。系統會根據來源與設定產出一段兩位AI主持人的對話音檔。
+                </div>
+                <div class="manual-img-container">
+                    <img src="images/7.png" alt="設定語音摘要細節與指令" class="manual-img" onerror="this.onerror=null; this.src='https://placehold.co/600x400?text=Image+7+Audio+Settings';">
+                </div>
+                <div class="manual-img-container">
+                    <img src="images/8.png" alt="生成的語音導覽結果" class="manual-img" onerror="this.onerror=null; this.src='https://placehold.co/600x400?text=Image+8+Audio+Result';">
+                </div>
+            </div>
+
+            <div class="sub-function">
+                <h3>功能三、生成心智圖與報告</h3>
+                
+                <h4>生成心智圖</h4>
+                <div class="step-block">
+                    <ol>
+                        <li>先於介面左側勾選欲用以生成心智圖之來源文件。</li>
+                        <li>於介面右側工作室區段點選「心智圖」功能。</li>
+                        <li>生成內容將顯示於工作室各項功能下方，點擊後便可查看生成結果。</li>
+                        <li>生成結果當中將出現各節點，點擊節點可展開細部指標，而點擊指標文字後，將於中間對話區顯示詳細解釋。</li>
+                    </ol>
+                </div>
+                <div class="manual-img-container">
+                    <img src="images/9.png" alt="勾選來源與點選心智圖功能" class="manual-img" onerror="this.onerror=null; this.src='https://placehold.co/600x400?text=Image+9+Select+Source';">
+                </div>
+                <div class="manual-img-container">
+                    <img src="images/10.png" alt="心智圖生成結果展示" class="manual-img" onerror="this.onerror=null; this.src='https://placehold.co/600x400?text=Image+10+Mind+Map+Result';">
+                </div>
+
+                <h4>產出報告</h4>
+                <div class="step-block">
+                    <ol>
+                        <li>先於介面左側勾選欲用以生成報告之來源文件。</li>
+                        <li>於介面右側工作室區段點選「報告」功能。</li>
+                        <li>可選擇內建格式（如：簡介文件、學習指南或網誌文章），亦可參考AI根據來源建議的格式（如：指標白皮書、導覽手冊或發展指引等，此處將根據各異來源文件，而出現不同建議。）</li>
+                        <li>若選擇第一項「自訂報告」或各項報告格式右側之鉛筆圖示，將可輸入提示詞，限制AI產出內容，例如：「為師培大學教授介紹這份文件，並舉出國中小實踐例子」。</li>
+                        <li>點擊產生，AI便會產出結構化的文章。</li>
+                    </ol>
+                </div>
+                <div class="manual-img-container">
+                    <img src="images/11.png" alt="勾選來源與點選報告功能" class="manual-img" onerror="this.onerror=null; this.src='https://placehold.co/600x400?text=Image+11+Select+Report';">
+                </div>
+                <div class="manual-img-container">
+                    <img src="images/12.png" alt="選擇報告格式與設定" class="manual-img" onerror="this.onerror=null; this.src='https://placehold.co/600x400?text=Image+12+Report+Settings';">
+                </div>
+                <div class="manual-img-container">
+                    <img src="images/13.png" alt="輸入報告自訂指令" class="manual-img" onerror="this.onerror=null; this.src='https://placehold.co/600x400?text=Image+13+Custom+Prompt';">
+                </div>
+                <div class="manual-img-container">
+                    <img src="images/14.png" alt="生成之報告結果" class="manual-img" onerror="this.onerror=null; this.src='https://placehold.co/600x400?text=Image+14+Report+Result';">
+                </div>
+            </div>
+
+            <div class="sub-function">
+                <h3>人機互動問答</h3>
+                <div class="step-block">
+                    <span class="step-title">1. 設定角色與風格</span>
+                    在中間對話區中，輸入指令定義AI角色（例如：「你是師培大學教授的小助理，請用表格比較概念，並在最後附上思考問題」）。
+                </div>
+                <div class="step-block">
+                    <span class="step-title">2. 生成回答</span>
+                    AI會根據來源回答。
+                </div>
+                <div class="manual-img-container">
+                    <img src="images/15.png" alt="人機互動問答介面與指令輸入" class="manual-img" onerror="this.onerror=null; this.src='https://placehold.co/600x400?text=Image+15+Chat+Interface';">
+                </div>
+
+                <div class="step-block">
+                    <span class="step-title">3. 檢視資料來源出處</span>
+                    點擊回答中的引用標註數字，系統會直接跳轉並標示原始文件的出處段落。
+                </div>
+                <div class="manual-img-container">
+                    <img src="images/16.png" alt="點擊引用數字跳轉原文" class="manual-img" onerror="this.onerror=null; this.src='https://placehold.co/600x400?text=Image+16+Citations';">
+                </div>
+
+                <div class="step-block">
+                    <span class="step-title">4. 儲存記事</span>
+                    若覺得回答品質佳，可於每段生成結果之最下方，點擊「儲存至記事」，該回答將會被保留至右側工作室功能欄位下方，而點擊此記事後亦可將該記事轉換為來源或匯出為文件，成為後續回答可勾選之來源文件。
+                </div>
+                <div class="manual-img-container">
+                    <img src="images/17.png" alt="儲存記事與轉換來源功能" class="manual-img" onerror="this.onerror=null; this.src='https://placehold.co/600x400?text=Image+17+Save+Note';">
+                </div>
+            </div>
+        </section>
+
+        <!-- Gemini Section -->
+        <section id="gemini" class="tool-section">
+            <div class="tool-title">
+                <div class="tool-icon">2</div>
+                Google Gemini
+            </div>
+
+            <div class="sub-function">
+                <h3>功能一：Deep Research (深度研究)</h3>
+                
+                <div class="step-block">
+                    <span class="step-title">1. 進入 Gemini</span>
+                    進入Gemini後，於提示詞輸入欄下方點選「工具」，點擊後按下「Deep research」，同時於右方選擇 Pro 模型（Pro 版能提供更精確的推理與學術引用）。
+                </div>
+                <div class="manual-img-container">
+                    <img src="images/18.png" alt="Gemini 工具選單與 Deep Research" class="manual-img" onerror="this.onerror=null; this.src='https://placehold.co/600x400?text=Image+18+Gemini+Tools';">
+                </div>
+
+                <div class="step-block">
+                    <span class="step-title">2. 輸入精確提示詞</span>
+                    <ul>
+                        <li><strong>角色設定：</strong>例如「你是一位指導碩士生做研究的教授」或「請以專業科學報告專家角度」</li>
+                        <li><strong>任務描述：</strong>明確要求例如「這是碩博士層級的研究」、「所有來源必須是學術性的」、「請列出過往研究與研究缺口」。</li>
+                        <li><strong>格式要求：</strong>要求產出包含目錄、引註資料與比較表格。</li>
+                    </ul>
+                </div>
+                <div class="manual-img-container">
+                    <img src="images/19.png" alt="輸入 Deep Research 提示詞" class="manual-img" onerror="this.onerror=null; this.src='https://placehold.co/600x400?text=Image+19+Deep+Research+Prompt';">
+                </div>
+
+                <div class="step-block">
+                    <span class="step-title">3. 審視檢索流程</span>
+                    <ul>
+                        <li><strong>檢視計畫：</strong>AI會先列出其試圖搜尋之方向與關鍵字。</li>
+                        <li><strong>編輯與確認：</strong>使用者可在此階段修改搜尋方向，若無問題則點選「開始研究」。</li>
+                    </ul>
+                </div>
+                <div class="manual-img-container">
+                    <img src="images/20.png" alt="檢視與編輯研究計畫" class="manual-img" onerror="this.onerror=null; this.src='https://placehold.co/600x400?text=Image+20+Research+Plan';">
+                </div>
+
+                <div class="step-block">
+                    <span class="step-title">4. 產出與匯出</span>
+                    <ul>
+                        <li><strong>檢視AI思考過程：</strong>報告生成時，下滑至最下方可點擊「思考過程」，其中便可檢核AI如何解構使用者指令、使用哪些關鍵字進行搜尋與採納或排除哪些網站。</li>
+                        <li><strong>檢視報告引用來源：</strong>AI將會生成如小論文般長篇報告，包含目錄與文獻連結。目錄部分可於生成報告之上方標題右側「目錄」功能進行點選；引註文獻上則可透過點選生成報告中，文句後方之「﹀」符號，查看原始資料。</li>
+                        <li><strong>匯出文件：</strong>於生成報告之上方標題右側「分享及匯出」功能，點選匯出到 Google 文件，便可對生成內仍進行編輯。</li>
+                        <li><strong>建立網頁或測驗：</strong>於生成報告之上方標題右側「建立」功能，根據需求點選網頁或測驗，將可將研究結果整理為易讀之網頁文章或測驗題。</li>
+                    </ul>
+                </div>
+                <div class="manual-img-container">
+                    <img src="images/21.png" alt="檢視思考過程與文獻" class="manual-img" onerror="this.onerror=null; this.src='https://placehold.co/600x400?text=Image+21+Thinking+Process';">
+                </div>
+                <div class="manual-img-container">
+                    <img src="images/22.png" alt="點選查看引用資料" class="manual-img" onerror="this.onerror=null; this.src='https://placehold.co/600x400?text=Image+22+Citations';">
+                </div>
+                <div class="manual-img-container">
+                    <img src="images/23.png" alt="匯出文件、複製內容與建立功能" class="manual-img" onerror="this.onerror=null; this.src='https://placehold.co/600x400?text=Image+23+Export+Options';">
+                </div>
+            </div>
+
+            <div class="sub-function">
+                <h3>功能二：Storybook (故事書)</h3>
+                
+                <div class="step-block">
+                    <span class="step-title">1. 設定素材</span>
+                    可利用 Deep Research 生成之報告，再行輸入於 Gemini 整理為繪本腳本（如：我要把這個研究報告變成一個繪本，重點要提到的是.......,要傳達的主要想法是.....,幫我寫出10頁分鏡架構）。
+                </div>
+                <div class="manual-img-container">
+                    <img src="images/24.png" alt="將報告輸入 Gemini 生成分鏡" class="manual-img" onerror="this.onerror=null; this.src='https://placehold.co/600x400?text=Image+24+Storyboard+Prompt';">
+                </div>
+
+                <div class="step-block">
+                    <span class="step-title">2. 進入 Storybook 功能</span>
+                    於 Gemini 起始頁面最左側上方之「≡」標示進行點選，點選後可發現名為「Gem」之選項，點擊後便可進入 Gem Lab，下滑後於 Gem 管理工具中便可點擊「Storybook」功能。
+                </div>
+                <div class="manual-img-container">
+                    <img src="images/25.png" alt="點選左側選單進入 Gem" class="manual-img" onerror="this.onerror=null; this.src='https://placehold.co/600x400?text=Image+25+Gem+Menu';">
+                </div>
+
+                <div class="step-block">
+                    <span class="step-title">3. 提供素材並輸入指令</span>
+                    將第一步驟生成之腳本貼入並輸入 Storybook 指令（如：這是一本給中小學教師的科普書，請完全按照腳本事件來完成，重點要提到的是.......,要傳達的主要想法是.....）。要求將上述資料寫成繪本或故事。此處可指定特定風格（如：用某動漫情節與角色來比喻抑或每一頁皆用李白作品將進酒格式呈現）。
+                </div>
+                <div class="manual-img-container">
+                    <img src="images/26.png" alt="輸入腳本與 Storybook 指令" class="manual-img" onerror="this.onerror=null; this.src='https://placehold.co/600x400?text=Image+26+Storybook+Input';">
+                </div>
+
+                <div class="step-block">
+                    <span class="step-title">4. 生成結果</span>
+                    AI會生成故事文本，並可選擇朗讀繪本。
+                </div>
+                <div class="manual-img-container">
+                    <img src="images/27.png" alt="Storybook 生成結果與朗讀功能" class="manual-img" onerror="this.onerror=null; this.src='https://placehold.co/600x400?text=Image+27+Storybook+Result';">
+                </div>
+            </div>
+
+            <div class="sub-function">
+                <h3>功能三：生成圖片</h3>
+                
+                <div class="step-block">
+                    <span class="step-title">1. 進入 Gemini 繪圖</span>
+                    進入 Gemini 後，於提示詞輸入欄下方點選「工具」，點擊後按下「建立圖像」。
+                </div>
+                <div class="manual-img-container">
+                    <img src="images/28.png" alt="選擇建立圖像功能" class="manual-img" onerror="this.onerror=null; this.src='https://placehold.co/600x400?text=Image+28+Create+Image';">
+                </div>
+
+                <div class="step-block">
+                    <span class="step-title">2. 輸入指令</span>
+                    可於自行上傳一張圖片後，輸入生成內容設定，例如：「一位穿著泰雅族服裝的少年，背景是櫻花盛開」。<br>
+                    後若對生成照片進行調整，可於對話框中輸入修正指令，例如：「把電線桿拿掉」、「天空再藍一點」、「換成原住民部落背景」等。
+                </div>
+                <div class="manual-img-container">
+                    <img src="images/29.png" alt="上傳圖片並輸入生成指令" class="manual-img" onerror="this.onerror=null; this.src='https://placehold.co/600x400?text=Image+29+Image+Prompt';">
+                </div>
+
+                <div class="step-block">
+                    <span class="step-title">3. 維持人物一致性技巧</span>
+                    若要保持角色一致，需詳細描述角色的特徵（如配件、服裝細節），或上傳參考圖（但在某些版本可能有隱私限制，如兒童照片不能生成影片）。
+                </div>
+                <div class="manual-img-container">
+                    <img src="images/30.png" alt="輸入修正指令進行調整" class="manual-img" onerror="this.onerror=null; this.src='https://placehold.co/600x400?text=Image+30+Refine+Image';">
+                </div>
+
+                <div class="step-block">
+                    <span class="step-title">4. 使用限額</span>
+                    若遇已達每日生成限額狀況，可轉移至「Google AI Studio」，於主要頁面中之提示詞輸入欄上方點選「Image generation」進行操作。
+                </div>
+                <div class="manual-img-container">
+                    <img src="images/31.png" alt="Google AI Studio 圖片生成介面" class="manual-img" onerror="this.onerror=null; this.src='https://placehold.co/600x400?text=Image+31+AI+Studio+Image';">
+                </div>
+            </div>
+
+            <div class="sub-function">
+                <h3>功能四：以圖片生成影片</h3>
+                
+                <div class="step-block">
+                    <span class="step-title">1. 進入製作影片功能</span>
+                    進入 Gemini 後，於提示詞輸入欄下方點選「製作影片」之功能。
+                </div>
+                <div class="manual-img-container">
+                    <img src="images/32.png" alt="選擇製作影片功能" class="manual-img" onerror="this.onerror=null; this.src='https://placehold.co/600x400?text=Image+32+Video+Tool';">
+                </div>
+
+                <div class="step-block">
+                    <span class="step-title">2. 輸入素材與指令</span>
+                    可上傳 AI 生成圖片或所需之圖片於提示詞欄位，同時設輸入所需之運鏡指令（如：「鏡頭往前（zoom in）」、「物品緩緩漂浮」或「仰角（run up））。
+                </div>
+                <div class="manual-img-container">
+                    <img src="images/33.png" alt="輸入影片生成指令與運鏡" class="manual-img" onerror="this.onerror=null; this.src='https://placehold.co/600x400?text=Image+33+Video+Prompt';">
+                </div>
+
+                <div class="step-block">
+                    <span class="step-title">3. 生成影片</span>
+                    AI 將生成約 8 秒之影片。
+                </div>
+
+                <div class="step-block">
+                    <span class="step-title">4. 使用限額</span>
+                    即使為付費版本帳號，在生成影片功能仍有每日限額，故亦可轉移至「Google AI Studio」，於主要頁面中之提示詞輸入欄上方點選「Video generation」進行操作。
+                </div>
+                <div class="manual-img-container">
+                    <img src="images/34.png" alt="Google AI Studio 影片生成介面" class="manual-img" onerror="this.onerror=null; this.src='https://placehold.co/600x400?text=Image+34+AI+Studio+Video';">
+                </div>
+            </div>
+
+            <div class="sub-function">
+                <h3>功能五：Canvas</h3>
+                
+                <div class="step-block">
+                    <span class="step-title">1. 開啟 Canvas 功能</span>
+                    進入 Gemini 後，於提示詞輸入欄下方工具點選「Canvas」之功能。
+                </div>
+                <div class="manual-img-container">
+                    <img src="images/35.png" alt="開啟 Canvas 功能" class="manual-img" onerror="this.onerror=null; this.src='https://placehold.co/600x400?text=Image+35+Canvas+Tool';">
+                </div>
+
+                <div class="step-block">
+                    <span class="step-title">2. 上傳資料與輸入指令</span>
+                    可透過輸入 Deep Research 之研究結果或教材作為背景資料。<br>
+                    輸入自身欲呈現內容（如：「請幫我寫一份 ⋯⋯ ，包含 ⋯⋯ 」）
+                </div>
+                <div class="manual-img-container">
+                    <img src="images/36.png" alt="上傳資料並輸入 Canvas 指令" class="manual-img" onerror="this.onerror=null; this.src='https://placehold.co/600x400?text=Image+36+Canvas+Prompt';">
+                </div>
+
+                <div class="step-block">
+                    <span class="step-title">3. 轉換生成結果為網頁</span>
+                    生成結果後，點選標題右側之「建立」欄位，並點選「網頁」後，將會顯示為程式碼格式（如：markdown 或 HTML），此時可透過點擊標題欄右側之「預覽」， 以查看生成之已排版網頁內容。
+                </div>
+                <div class="manual-img-container">
+                    <img src="images/37.png" alt="建立網頁並預覽" class="manual-img" onerror="this.onerror=null; this.src='https://placehold.co/600x400?text=Image+37+Canvas+Preview';">
+                </div>
+
+                <div class="step-block">
+                    <span class="step-title">4. 分享網頁</span>
+                    若欲分享所生成網頁內容，可點選標題欄最右側之「共用」，後公開分享連結。
+                </div>
+                <div class="manual-img-container">
+                    <img src="images/38.png" alt="預覽頁面與分享網頁" class="manual-img" onerror="this.onerror=null; this.src='https://placehold.co/600x400?text=Image+38+Share+Canvas';">
+                </div>
+            </div>
+        </section>
+
+        <!-- POE Section -->
+        <section id="poe" class="tool-section">
+            <div class="tool-title">
+                <div class="tool-icon">3</div>
+                POE
+            </div>
+
+            <div class="sub-function">
+                <h3>功能一、生成著色頁或步驟圖</h3>
+                
+                <div class="step-block">
+                    <span class="step-title">1. 選擇模型</span>
+                    進入 POE 後，於最左側功能列中，點選第四項「bot 和應用程式」，點選後於搜尋欄中輸入「FLUX 或 SDXL」等繪圖模型。
+                </div>
+                <div class="manual-img-container">
+                    <img src="images/39.png" alt="POE 介面與 Bot 選單" class="manual-img" onerror="this.onerror=null; this.src='https://placehold.co/600x400?text=Image+39+POE+Menu';">
+                </div>
+                <div class="manual-img-container">
+                    <img src="images/40.png" alt="搜尋 FLUX 或 SDXL 繪圖模型" class="manual-img" onerror="this.onerror=null; this.src='https://placehold.co/600x400?text=Image+40+Search+Models';">
+                </div>
+
+                <div class="step-block">
+                    <span class="step-title">2. 輸入指令</span>
+                    如：「請給我一張關於氧化還原反應的著色頁」、「畫出實驗步驟的分解圖，線條要乾淨」。
+                </div>
+                <div class="step-block">
+                    <span class="step-title">3. 生成結果</span>
+                    將可獲得著色頁與流程圖之生成結果，抑或進行指令修正。（ 因 POE 免費使用者有每日使用點數上限，故須留意生成次數或切換帳號使用）。
+                </div>
+                <div class="manual-img-container">
+                    <img src="images/41.png" alt="POE 生成著色頁結果" class="manual-img" onerror="this.onerror=null; this.src='https://placehold.co/600x400?text=Image+41+POE+Result';">
+                </div>
+            </div>
+        </section>
+
+        <!-- Padlet TA Section -->
+        <section id="padlet" class="tool-section">
+            <div class="tool-title">
+                <div class="tool-icon">4</div>
+                Padlet TA
+            </div>
+
+            <div class="sub-function">
+                <h3>功能一、生成著色頁</h3>
+                
+                <div class="step-block">
+                    <span class="step-title">1. 進入 Padlet TA</span>
+                    於瀏覽器搜尋「Padlet TA」，點選後便可進入所有工具，下滑至第二區段便可找到「著色頁」功能。
+                </div>
+                <div class="manual-img-container">
+                    <img src="images/42.png" alt="Padlet TA 工具選單與著色頁" class="manual-img" onerror="this.onerror=null; this.src='https://placehold.co/600x400?text=Image+42+Padlet+Menu';">
+                </div>
+
+                <div class="step-block">
+                    <span class="step-title">2. 輸入指令</span>
+                    進入功能後，首先須輸入應用之學習階段為幾年級，後描述所欲生成之著色頁描述（如：「請給我一張關於氧化還原反應的著色頁」、「畫出實驗步驟的分解圖，線條要乾淨」）。
+                </div>
+                <div class="manual-img-container">
+                    <img src="images/43.png" alt="輸入年段與著色頁指令" class="manual-img" onerror="this.onerror=null; this.src='https://placehold.co/600x400?text=Image+43+Padlet+Prompt';">
+                </div>
+
+                <div class="step-block">
+                    <span class="step-title">3. 生成結果</span>
+                    將可獲得著色頁與流程圖之生成結果。
+                </div>
+                <div class="manual-img-container">
+                    <img src="images/44.png" alt="生成結果、共用與匯出" class="manual-img" onerror="this.onerror=null; this.src='https://placehold.co/600x400?text=Image+44+Padlet+Result';">
+                </div>
+            </div>
+        </section>
+
+        <!-- Data Processing Section -->
+        <section id="data" class="tool-section">
+            <div class="tool-title">
+                <div class="tool-icon">5</div>
+                數據處理
+            </div>
+
+            <div class="sub-function">
+                <h3>功能一、學生評量數據分析</h3>
+                
+                <div class="step-block">
+                    <span class="step-title">1. 去識別化</span>
+                    於紙本或 Excel 中，務必將學生真實姓名遮住或刪除，僅保留其座號或代碼。
+                </div>
+
+                <div class="step-block">
+                    <span class="step-title">2. 光學辨識</span>
+                    若為紙本或照片數據，可透過 chrome 瀏覽器或手機版 Google 使用 Google lens 功能進行辨識，並複製文字。
+                </div>
+                <div class="manual-img-container">
+                    <img src="images/45.png" alt="Google Lens 光學辨識功能" class="manual-img" onerror="this.onerror=null; this.src='https://placehold.co/600x400?text=Image+45+Google+Lens';">
+                </div>
+
+                <div class="step-block">
+                    <span class="step-title">3. 匯入 Google Sheets</span>
+                    將辨識後的數據貼入 Google Sheets。
+                </div>
+
+                <div class="step-block">
+                    <span class="step-title">4. 進入 AI 分析功能</span>
+                    點選 Google Sheets 右上方 AI 星號圖示或 左上方「說明」處點選「Gemini 說明」。
+                </div>
+                <div class="manual-img-container">
+                    <img src="images/46.png" alt="Google Sheets AI 分析按鈕" class="manual-img" onerror="this.onerror=null; this.src='https://placehold.co/600x400?text=Image+46+Sheets+Gemini';">
+                </div>
+
+                <div class="step-block">
+                    <span class="step-title">5. 輸入指令與取得結果</span>
+                    例如「提供分數分佈表」、「分析最高分與最低分的落差」、「身為老師我該注意什麼異常數據」。<br>
+                    Google Workspace 的企業／教育版通常宣稱資料不會被用來訓練模型，相對安全，但仍建議先去識別化。
+                </div>
+                <div class="manual-img-container">
+                    <img src="images/47.png" alt="輸入指令與取得結果" class="manual-img" onerror="this.onerror=null; this.src='https://placehold.co/600x400?text=Image+47+Results';">
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            陳佩英教授計畫團隊；優履團隊基礎工作坊技術應用彙整 &copy; 2026
+        </footer>
+    </main>
+
+    <script>
+        // Smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+                // Close mobile menu if open
+                document.querySelector('nav').classList.remove('active');
+            });
+        });
+
+        // Add active class to nav link on scroll
+        window.addEventListener('scroll', () => {
+            let current = '';
+            document.querySelectorAll('section').forEach(section => {
+                const sectionTop = section.offsetTop;
+                if (pageYOffset >= sectionTop - 100) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            document.querySelectorAll('nav li a').forEach(a => {
+                a.classList.remove('active');
+                if (a.getAttribute('href').includes(current)) {
+                    a.classList.add('active');
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>
